@@ -23,7 +23,9 @@ const schema = z.object({
     .string()
     .trim()
     .email({ message: "Please enter a valid message" })
-    .max(255),
+    .max(255)
+    // Stored lowercased so the per-email rate limit is case-insensitive.
+    .toLowerCase(),
 });
 
 export const createSuggestion = async (_prevState: any, formData: FormData) => {
@@ -46,7 +48,7 @@ export const createSuggestion = async (_prevState: any, formData: FormData) => {
   try {
     const recent = await prisma.suggestion.count({
       where: {
-        email: { equals: parsed.data.email, mode: "insensitive" },
+        email: parsed.data.email,
         createdAt: { gte: rateLimitSince() },
       },
     });
@@ -55,12 +57,14 @@ export const createSuggestion = async (_prevState: any, formData: FormData) => {
     }
 
     // The unique index on `topic` is case-sensitive, so also catch
-    // "React Hooks" vs "react hooks" here.
-    const existing = await prisma.suggestion.findFirst({
-      where: { topic: { equals: parsed.data.topic, mode: "insensitive" } },
-      select: { id: true },
-    });
-    if (existing) {
+    // "React Hooks" vs "react hooks" here. Raw SQL because Prisma's
+    // `mode: "insensitive"` is Postgres-only and local dev runs on SQLite.
+    const existing = await prisma.$queryRaw<{ id: number }[]>`
+      SELECT id FROM "Suggestion"
+      WHERE LOWER(topic) = LOWER(${parsed.data.topic})
+      LIMIT 1
+    `;
+    if (existing.length > 0) {
       return { error: t("duplicateTopic") };
     }
 

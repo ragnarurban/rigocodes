@@ -9,7 +9,9 @@ Personal bilingual (English/Spanish) blog and portfolio ("RigoDev"), built with 
 ## Commands
 
 ```bash
-pnpm dev          # dev server on http://localhost:3000
+pnpm dev          # local dev on http://localhost:3000 against SQLite (.dev/dev.db), see "Local development"
+pnpm dev:reset    # delete .dev/ (local DB) and start pnpm dev from scratch
+pnpm dev:postgres # next dev against DATABASE_URL from .env (the hosted Postgres)
 pnpm build        # production build (also type-checks)
 pnpm lint         # Biome: lint + format check + import order (biome.json)
 pnpm lint:fix     # Biome with safe fixes applied (formats and sorts imports too)
@@ -41,7 +43,18 @@ A Husky pre-commit hook (`.husky/pre-commit`, installed by the `prepare` script)
 
 CI (`.github/workflows/ci.yml`) runs these jobs on every PR: lint, format, types and unit tests; integration tests against a Postgres service; `next build`; and `pnpm audit --prod --audit-level=high`. `pnpm-workspace.yaml` → `auditConfig.ignoreGhsas` lists advisories that have been reviewed and accepted, each with the reason.
 
-`DATABASE_URL` (Postgres) and `ADMIN_EMAIL` must be set in `.env`. `prisma.config.ts` loads it through `dotenv`.
+`DATABASE_URL` (Postgres) and `ADMIN_EMAIL` must be set in `.env` for `pnpm build`, `pnpm dev:postgres` and production. `prisma.config.ts` loads it through `dotenv`.
+
+## Local development
+
+`pnpm dev` runs `scripts/dev.ts`, which needs no `.env`:
+
+1. Writes `.dev/schema.prisma`, a SQLite copy of `prisma/schema.prisma` (only the provider changes). `.dev/` is gitignored.
+2. Runs `prisma generate` (a **SQLite** client into `src/generated/prisma`) and `prisma db push` into `.dev/dev.db`. If a schema change would drop data, `db push` fails; run `pnpm dev:reset`.
+3. Seeds via `scripts/seed-local.ts`: categories (ids 1–4), the admin account, and one sample post/message/suggestion when the DB has no posts.
+4. Starts `next dev` with the fixed values in `scripts/local-env.ts`: `LOCAL_DB=1`, `ADMIN_EMAIL=admin@localhost.dev`, `ADMIN_PASSWORD=admin1234`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`. These override `.env`. Log in at `/login` with `admin1234`.
+
+`LOCAL_DB=1` switches `prisma.config.ts`, `src/lib/prisma.ts` (better-sqlite3 adapter) and better-auth's provider (`src/lib/local-db.ts`). Because the generated client must match the provider, `pnpm build`, `pnpm test`, `pnpm test:integration` and postinstall regenerate the Postgres client. App code must stay portable across both: no Postgres-only Prisma features such as `mode: "insensitive"`. Use raw SQL that works on both (for example `LOWER(x) = LOWER(${y})`) or normalize values on write.
 
 ## Architecture
 

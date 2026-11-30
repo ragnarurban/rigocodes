@@ -29,7 +29,9 @@ const schema = z.object({
     .string()
     .trim()
     .email({ message: "Please enter a valid message" })
-    .max(255),
+    .max(255)
+    // Stored lowercased so the per-email rate limit is case-insensitive.
+    .toLowerCase(),
 });
 
 export const createMessage = async (_prevState: any, formData: FormData) => {
@@ -56,7 +58,7 @@ export const createMessage = async (_prevState: any, formData: FormData) => {
   try {
     const recent = await prisma.message.count({
       where: {
-        email: { equals: parsed.data.email, mode: "insensitive" },
+        email: parsed.data.email,
         createdAt: { gte: rateLimitSince() },
       },
     });
