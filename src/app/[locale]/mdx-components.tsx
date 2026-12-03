@@ -1,6 +1,7 @@
 import Code from "@/components/mdx/code";
 import InlineCode from "@/components/mdx/inline-code";
 import Pre from "@/components/mdx/pre";
+import SectionMark from "@/components/section-mark";
 
 import type { MDXComponents } from "mdx/types";
 
@@ -60,11 +61,14 @@ const components: MDXComponents = {
   li: (props) => <li className="pb-1" {...props} />,
   ul: (props) => <ul className="list-disc pl-6 pb-4" {...props} />,
   ol: (props) => <ol className="list-decimal pl-6 pb-4" {...props} />,
-  hr: (props) => <hr className="my-4" {...props} />,
   blockquote: (props) => (
     <blockquote className="border-l-4 pl-4 my-4 pb-0" {...props} />
   ),
-  a: (props) => <a className="hover:underline font-semibold" {...props} />,
+  a: (props) => <a className="link-print font-medium" {...props} />,
+  // Highlighter emphasis: write <mark>text</mark> or <Highlight>text</Highlight>.
+  mark: (props) => <mark className="marker" {...props} />,
+  Highlight: ({ children }) => <mark className="marker">{children}</mark>,
+  hr: () => <SectionMark />,
 
   // img: (props) => <img className="" {...props} />,
 };

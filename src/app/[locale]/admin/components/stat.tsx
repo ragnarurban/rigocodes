@@ -12,7 +12,7 @@ const Stat = ({ label, value, icon: Icon }: Props) => {
       <div className="mono flex items-center gap-2 text-xs uppercase text-muted-foreground">
         {Icon && <Icon className="h-3 w-3" />} {label}
       </div>
-      <div className="mt-2 font-display text-3xl font-semibold">{value}</div>
+      <div className="mt-2 font-heading text-3xl font-semibold">{value}</div>
     </div>
   );
 };

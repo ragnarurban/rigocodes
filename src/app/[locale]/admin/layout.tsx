@@ -19,7 +19,7 @@ const layout = ({ children }: Props) => {
           <p className="mono text-xs uppercase tracking-widest text-muted-foreground">
             ADMIN
           </p>
-          <h1 className="mt-1 font-display text-4xl font-semibold tracking-tight">
+          <h1 className="mt-1 font-heading text-4xl font-semibold tracking-tight">
             Dashboard.
           </h1>
         </div>

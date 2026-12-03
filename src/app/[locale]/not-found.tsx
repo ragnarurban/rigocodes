@@ -1,5 +1,17 @@
-const Page = () => {
-  return <div>Page not found</div>;
+import { getTranslations } from "next-intl/server";
+
+import NotFoundView from "@/components/not-found-view";
+
+const NotFound = async () => {
+  const t = await getTranslations("Errors");
+  return (
+    <NotFoundView
+      title={t("notFoundTitle")}
+      description={t("notFoundDesc")}
+      backHref="/"
+      backLabel={t("backHome")}
+    />
+  );
 };
 
-export default Page;
+export default NotFound;

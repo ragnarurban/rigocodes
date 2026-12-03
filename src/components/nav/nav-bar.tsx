@@ -1,28 +1,24 @@
-import { getCategories } from "@/lib/category";
-
 import LangPicker from "../lang-picker";
 import SideMenu from "../sidemenu";
 import { ModeToggle } from "../themetoggle";
 import Logo from "./logo";
+import NavSearch from "./nav-search";
 import SiteNav from "./site-nav";
 
-const Navbar = async () => {
-  const categories = await getCategories();
+const Navbar = () => {
   return (
-    <nav className="flex col h-20 border-mist-800 border-b-2 justify-between items-center">
-      <div className="pl-4 md:pl-12 flex-2 md:flex-0">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
+      <div className="container-prose flex h-16 items-center gap-4">
         <Logo />
-      </div>
-
-      <div className="flex pr-8 md:pr-8 justify-end md:justify-between flex-1 md:flex-2">
-        <SiteNav categories={categories} />
-        <div className="flex flex-row">
-          <ModeToggle />
+        <SiteNav />
+        <div className="ml-auto flex items-center gap-2">
+          <NavSearch className="hidden sm:block" />
           <LangPicker />
-          <SideMenu categories={categories} />
+          <ModeToggle />
+          <SideMenu />
         </div>
       </div>
-    </nav>
+    </header>
   );
 };
 

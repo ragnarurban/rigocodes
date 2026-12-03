@@ -28,7 +28,7 @@ const SuggestionForm = ({ categories }: Props) => {
   return (
     <>
       {state?.success && (
-        <div className="mt-8 flex items-center gap-3 rounded-md border border-amber-text-amber-400/40 bg-amber-text-amber-400/10 p-4 text-amber-400">
+        <div className="mt-8 flex items-center gap-3 rounded-md border border-primary/40 bg-primary/10 p-4 text-primary">
           <Check className="h-5 w-5" /> {t("Suggest.thankYou")}
         </div>
       )}

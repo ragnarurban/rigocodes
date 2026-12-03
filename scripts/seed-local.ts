@@ -4,7 +4,10 @@
 import { hashPassword } from "better-auth/crypto";
 
 import { isLocalDb } from "../src/lib/local-db";
+import { newsSources } from "../src/lib/news/sources";
 import prisma from "../src/lib/prisma";
+import { mockPosts, mockSeries } from "./mocks/blog";
+import { mockNews } from "./mocks/news";
 
 if (!isLocalDb()) {
   throw new Error("seed-local only runs with LOCAL_DB=1 (use `pnpm dev`).");
@@ -144,10 +147,101 @@ async function seedSampleContent() {
   });
 }
 
+// Mocks for the redesign's pages. Each group only runs when its own table is
+// empty, so existing local databases get them once and later edits stick.
+async function seedBlogMocks() {
+  if ((await prisma.series.count()) > 0) return;
+
+  // One transaction, so a failed run leaves nothing behind and is retried.
+  await prisma.$transaction(async (tx) => {
+    for (const series of mockSeries) {
+      await tx.series.upsert({
+        where: { slug: series.slug },
+        update: {},
+        create: series,
+      });
+    }
+
+    for (const mock of mockPosts) {
+      if (await tx.post.findFirst({ where: { slug: mock.slug } })) continue;
+
+      const post = await tx.post.create({
+        data: {
+          slug: mock.slug,
+          title: mock.title,
+          description: mock.description,
+          content: mock.content,
+          esTitle: mock.esTitle,
+          esDesc: mock.esDesc,
+          esBody: mock.esBody,
+          readingTime: mock.readingTime,
+          views: mock.views,
+          shares: mock.shares,
+          createdAt: new Date(Date.now() - mock.daysAgo * 86_400_000),
+          category: { connect: { key: mock.category } },
+          tags: {
+            connectOrCreate: mock.tags.map((name) => ({
+              where: { name },
+              create: { name, translationKey: name },
+            })),
+          },
+          ...(mock.series && {
+            series: { connect: { slug: mock.series.slug } },
+            seriesOrder: mock.series.order,
+          }),
+          ...(mock.project && { project: { create: mock.project } }),
+        },
+      });
+
+      await tx.postLike.createMany({
+        data: Array.from({ length: mock.likes }, (_, i) => ({
+          postId: post.id,
+          visitorId: `mock-visitor-${i}`,
+        })),
+      });
+    }
+  });
+}
+
+async function seedNewsMocks() {
+  if ((await prisma.newsItem.count()) > 0) return;
+
+  const sourceIds = new Map<string, number>();
+  for (const { format: _format, security: _security, ...row } of newsSources) {
+    const source = await prisma.newsSource.upsert({
+      where: { key: row.key },
+      update: row,
+      create: { ...row, lastFetchedAt: new Date() },
+    });
+    sourceIds.set(row.key, source.id);
+  }
+
+  for (const [index, mock] of mockNews.entries()) {
+    const source = newsSources.find((s) => s.key === mock.source);
+    const sourceId = sourceIds.get(mock.source);
+    if (!source || !sourceId) {
+      throw new Error(`Unknown mock news source: ${mock.source}`);
+    }
+    await prisma.newsItem.create({
+      data: {
+        sourceId,
+        url: `${source.website}#mock-${index}`,
+        title: mock.title,
+        summary: mock.summary,
+        topic: mock.topic ?? source.topic,
+        security: mock.security ?? source.security ?? false,
+        publishedAt: new Date(Date.now() - mock.hoursAgo * 3_600_000),
+      },
+    });
+  }
+}
+
 async function main(email: string, password: string) {
   await seedCategories();
   await seedAdmin(email, password);
   await seedSampleContent();
+  await seedBlogMocks();
+  await seedNewsMocks();
   console.log("[seed-local] Local database seeded.");
 }
 

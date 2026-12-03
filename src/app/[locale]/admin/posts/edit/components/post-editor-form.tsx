@@ -1,9 +1,9 @@
 "use client";
 import { Check } from "lucide-react";
-import Link from "next/link";
 import { useActionState } from "react";
 
 import { categories } from "@/constants";
+import { Link } from "@/navigation";
 
 import { Input } from "../../../components/input";
 
@@ -22,12 +22,13 @@ const initialState: FormState = {};
 
 const PostEditorForm = ({ initialPost, action, isEdit }: Props) => {
   const [state, formAction, isPending] = useActionState(action, initialState);
+  const project = initialPost?.project;
 
   return (
     <div className="mt-4">
       {state?.success && (
-        <div className="mt-8 flex items-center gap-3 rounded-md border border-green-text-green-400/40 bg-green-text-green-400/10 p-4 text-green-400 mb-8">
-          <Check className="h-5 w-5" /> MODULARIZE MESSAGE:{" "}
+        <div className="mt-8 flex items-center gap-3 rounded-md border border-primary/40 bg-primary/10 p-4 text-primary mb-8">
+          <Check className="h-5 w-5" />
           {isEdit ? "Post updated!" : "Post created!"}
         </div>
       )}
@@ -130,10 +131,118 @@ const PostEditorForm = ({ initialPost, action, isEdit }: Props) => {
               defaultValue={initialPost?.esBody}
             />
           </label>
+        </div>
+
+        <fieldset className="space-y-4 border-t border-border pt-6 lg:col-span-2">
+          <legend className="mono text-xs uppercase tracking-widest text-muted-foreground">
+            Series (optional)
+          </legend>
+          <div className="grid gap-4 md:grid-cols-[1fr_1fr_120px]">
+            <Input
+              label="Series title"
+              name="seriesTitle"
+              defaultValue={initialPost?.series?.title}
+            />
+            <Input
+              label="Título de la serie"
+              name="seriesEsTitle"
+              defaultValue={initialPost?.series?.esTitle ?? undefined}
+            />
+            <Input
+              label="Part"
+              type="number"
+              name="seriesOrder"
+              defaultValue={initialPost?.seriesOrder?.toString()}
+            />
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-4 border-t border-border pt-6 lg:col-span-2">
+          <legend className="mono text-xs uppercase tracking-widest text-muted-foreground">
+            Project (showcase posts)
+          </legend>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="hasProject"
+              defaultChecked={!!project}
+              className="h-4 w-4"
+            />
+            This post describes a project
+          </label>
+          <div className="grid gap-4 md:grid-cols-3">
+            <label className="block">
+              <span className="mono mb-2 block text-xs uppercase tracking-widest text-muted-foreground">
+                Status
+              </span>
+              <select
+                name="projectStatus"
+                className="h-11 w-full rounded-md border border-border bg-background px-3 text-sm"
+                defaultValue={project?.status ?? "IN_PROGRESS"}
+              >
+                <option value="LIVE">Live</option>
+                <option value="IN_PROGRESS">In progress</option>
+                <option value="ARCHIVED">Archived</option>
+              </select>
+            </label>
+            <Input
+              label="Role"
+              name="projectRole"
+              defaultValue={project?.role ?? undefined}
+            />
+            <Input
+              label="Year"
+              type="number"
+              name="projectYear"
+              defaultValue={project?.year?.toString()}
+            />
+          </div>
+          <Input
+            label="Stack (comma separated)"
+            name="projectStack"
+            defaultValue={project?.stack}
+          />
+          <div className="grid gap-4 md:grid-cols-2">
+            <Input
+              label="Demo URL"
+              type="url"
+              name="projectDemoUrl"
+              defaultValue={project?.demoUrl ?? undefined}
+            />
+            <Input
+              label="Repository URL"
+              type="url"
+              name="projectRepoUrl"
+              defaultValue={project?.repoUrl ?? undefined}
+            />
+            <label className="block">
+              <span className="mono mb-2 block text-xs uppercase tracking-widest text-muted-foreground">
+                Highlights (one per line)
+              </span>
+              <textarea
+                name="projectHighlights"
+                rows={4}
+                className="w-full rounded-md border border-border bg-background p-3 text-sm outline-none focus:border-ring"
+                defaultValue={project?.highlights}
+              />
+            </label>
+            <label className="block">
+              <span className="mono mb-2 block text-xs uppercase tracking-widest text-muted-foreground">
+                Destacados (uno por línea)
+              </span>
+              <textarea
+                name="projectEsHighlights"
+                rows={4}
+                className="w-full rounded-md border border-border bg-background p-3 text-sm outline-none focus:border-ring"
+                defaultValue={project?.esHighlights ?? undefined}
+              />
+            </label>
+          </div>
+        </fieldset>
+
+        <div className="space-y-4 lg:col-span-2">
           {state?.error && (
-            <p className="text-sm text-destructive">
-              MODULARIZE {state?.error}
-            </p>
+            <p className="text-sm text-destructive">{state.error}</p>
           )}
           <div className="flex gap-3 pt-2">
             <button

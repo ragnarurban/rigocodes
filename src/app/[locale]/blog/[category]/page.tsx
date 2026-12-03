@@ -1,42 +1,55 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 
-import PostListSkeleton from "@/components/post-list-skeleton";
 import { Button } from "@/components/ui/button";
 import { getCategory } from "@/lib/category";
+import { countPosts, getPosts } from "@/lib/post-queries";
+import { Link } from "@/navigation";
 
+import EmptyCategory from "../components/empty-category";
 import PostList from "../components/post-list";
 
-import type { Category } from "@/constants";
+import type { Metadata } from "next";
+
+const LATEST = 5;
 
 type Props = {
-  params: {
-    category: Category;
-  };
+  params: Promise<{ locale: string; category: string }>;
 };
 
-const page = async ({ params }: Props) => {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, category } = await params;
+  const categoryData = await getCategory(category);
+  if (!categoryData) return {};
+
+  const t = await getTranslations({ locale, namespace: "HomePage" });
+  return {
+    title: t(`section${categoryData.translationKey}Title`),
+    description: t(`section${categoryData.translationKey}Description`),
+    alternates: { canonical: `/${locale}/blog/${categoryData.key}` },
+  };
+}
+
+const CategoryPage = async ({ params }: Props) => {
   const { category } = await params;
   const categoryData = await getCategory(category);
 
-  if (!categoryData) {
-    notFound();
-  }
+  if (!categoryData) notFound();
 
-  const t = await getTranslations();
+  const [t, posts, total] = await Promise.all([
+    getTranslations(),
+    getPosts({ categoryId: categoryData.id, take: LATEST }),
+    countPosts(categoryData.id),
+  ]);
+  const label = t(`HomePage.section${categoryData.translationKey}Title`);
 
   return (
     <section className="container-prose py-16 md:py-24">
-      <Link
-        href="/"
-        className="mono text-xs uppercase tracking-widest text-muted-foreground hover:text-primary"
-      >
-        ← {t("Common.backBlog")}
+      <Link href="/blog" className="link-print text-sm text-muted-foreground">
+        ← {t("Blog.allPosts")}
       </Link>
-      <h1 className="mt-4 font-heading text-5xl md:text-7xl font-semibold tracking-tight">
-        {t(`HomePage.section${categoryData.translationKey}Title`)}
+      <h1 className="mt-4 font-heading text-5xl font-semibold tracking-tight md:text-7xl">
+        {label}
         <span className="text-primary">.</span>
       </h1>
       <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
@@ -44,19 +57,23 @@ const page = async ({ params }: Props) => {
       </p>
 
       <div className="mt-12">
-        <Suspense fallback={<PostListSkeleton />}>
-          <PostList categoryId={categoryData.id} />
-        </Suspense>
+        <PostList
+          posts={posts}
+          featureFirst
+          empty={<EmptyCategory label={label} />}
+        />
       </div>
-      <div className="mt-10 text-center">
-        <Button size="sm" asChild>
-          <Link href="/blog/web-development">
-            {t("HomePage.exploreAllBtn")}
-          </Link>
-        </Button>
-      </div>
+      {total > LATEST && (
+        <div className="mt-10 text-center">
+          <Button variant="link" asChild>
+            <Link href={`/blog?category=${categoryData.key}`}>
+              {t("Blog.exploreAll", { count: total })}
+            </Link>
+          </Button>
+        </div>
+      )}
     </section>
   );
 };
 
-export default page;
+export default CategoryPage;

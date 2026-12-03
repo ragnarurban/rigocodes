@@ -1,7 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
-import Link from "next/link";
 
-import { getPosts } from "@/lib/post";
+import { getPosts } from "@/lib/post-queries";
+import { Link } from "@/navigation";
 
 const PostTable = async () => {
   const posts = await getPosts();

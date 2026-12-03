@@ -1,8 +1,8 @@
 import { Plus } from "lucide-react";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import TableSkeleton from "@/components/table-skeleton";
+import { Link } from "@/navigation";
 
 import PostTable from "./components/post-table";
 

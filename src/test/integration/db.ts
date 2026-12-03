@@ -34,7 +34,8 @@ export const testDb = new PrismaClient({
 export async function resetDatabase() {
   await testDb.$executeRawUnsafe(`
     TRUNCATE TABLE
-      "_PostToTag", "Post", "Tag", "Suggestion", "Category", "Message",
+      "_PostToTag", "PostLike", "Project", "Post", "Series", "Tag",
+      "Suggestion", "Category", "Message", "NewsItem", "NewsSource",
       "session", "account", "verification", "user"
     RESTART IDENTITY CASCADE
   `);
