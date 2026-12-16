@@ -16,3 +16,15 @@ auditConfig:
     # vitest as better-auth's optional peer) with fixed glob patterns, never
     # user input. Remove this entry once picomatch ships a fix.
     - GHSA-fc5q-39xc-vjpf
+
+overrides:
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
+  cross-spawn@>=7.0.4 <7.1.0: ^7.1.0
+  effect@<=3.22.0: ^3.22.1
+  glob@<=14.0.5: ^14.0.6
+  glob@>=13.0.5 <=14.0.5: ^14.0.6
+  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=7.4.0 <=11.0.7: ^11.0.8
+  terser@>=5.0.0 <5.51.3: ^5.51.3
+  ws@>=8.0.0 <8.23.0: ^8.23.0
