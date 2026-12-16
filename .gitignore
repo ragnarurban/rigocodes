@@ -45,3 +45,4 @@ src/generated/prisma
 .vscode/
 # local dev database (pnpm dev)
 /.dev/
+design_ideas/
