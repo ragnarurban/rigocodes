@@ -1,46 +1,35 @@
 "use client";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+
 import { useTranslations } from "next-intl";
 
-import UnderlineButton from "./underline-button";
+import { cn } from "@/lib/utils";
+import { Link, usePathname } from "@/navigation";
 
-import type { CategoryModel } from "@/generated/prisma/models";
+import { isActiveLink, navLinks } from "./links";
 
-type Props = {
-  categories: CategoryModel[];
-};
-
-const SiteNav = ({ categories }: Props) => {
+const SiteNav = () => {
   const pathname = usePathname();
-  const t = useTranslations("HomePage");
-
-  const getIsActive = (path: string) => {
-    return pathname === `${path}` || pathname.startsWith(`${path}`);
-  };
+  const t = useTranslations("Nav");
 
   return (
-    <div className="flex-row space-x-2 hidden md:flex mr-4 justify-items-center items-center ml-8">
-      {categories.map((category) => (
-        <Link href={`/blog/${category.key}`} key={`nav-btn-${category.key}`}>
-          <UnderlineButton isActive={getIsActive(`/blog/${category.key}`)}>
-            {t(`nav${category.translationKey}`)}
-          </UnderlineButton>
-        </Link>
-      ))}
-
-      <Link href="/contact">
-        <UnderlineButton isActive={getIsActive("/contact")}>
-          {t("navContact")}
-        </UnderlineButton>
-      </Link>
-
-      <Link href="/suggest">
-        <UnderlineButton isActive={getIsActive("/suggest")}>
-          {t("navSuggest")}
-        </UnderlineButton>
-      </Link>
-    </div>
+    <nav className="ml-6 hidden items-center gap-6 lg:flex">
+      {navLinks.map((link) => {
+        const active = isActiveLink(pathname, link.href);
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "text-sm transition-colors hover:text-foreground",
+              active ? "font-medium text-foreground" : "text-muted-foreground",
+            )}
+          >
+            {t(link.label)}
+          </Link>
+        );
+      })}
+    </nav>
   );
 };
 

@@ -20,6 +20,25 @@ describe("extractHeadings", () => {
     expect(extractHeadings(markdown)).toEqual([]);
   });
 
+  it("matches rehype-slug for accents, inline code and duplicates", () => {
+    const markdown = "## ¿Qué es `useState`?\n## Setup\n## Setup";
+
+    expect(extractHeadings(markdown).map((h) => h.id)).toEqual([
+      "qué-es-usestate",
+      "setup",
+      "setup-1",
+    ]);
+  });
+
+  it("skips comment lines inside fenced code blocks", () => {
+    const markdown = "## Install\n```bash\n# not a heading\n```\n## Run";
+
+    expect(extractHeadings(markdown).map((h) => h.text)).toEqual([
+      "Install",
+      "Run",
+    ]);
+  });
+
   it("returns an empty array for empty input", () => {
     expect(extractHeadings("")).toEqual([]);
   });

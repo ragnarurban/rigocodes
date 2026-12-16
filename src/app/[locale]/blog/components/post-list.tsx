@@ -1,28 +1,29 @@
-import { getPosts } from "@/lib/post";
-
-import EmptyCategory from "./empty-category";
 import PostCard from "./post-card";
 
+import type { ReactNode } from "react";
+import type { PostCardData } from "@/lib/post-queries";
+
 type Props = {
-  categoryId?: number;
+  posts: PostCardData[];
+  /** Render the first post larger. */
+  featureFirst?: boolean;
+  /** Shown instead of the list when there are no posts. */
+  empty: ReactNode;
 };
 
-const PostList = async ({ categoryId }: Props) => {
-  const posts = await getPosts({ categoryId });
+const PostList = ({ posts, featureFirst = false, empty }: Props) => {
+  if (posts.length === 0) return <>{empty}</>;
+
   return (
-    <>
-      {posts.length === 0 ? (
-        <EmptyCategory />
-      ) : (
-        <>
-          <div className="border-t border-border">
-            {posts.map((postObj, i) => (
-              <PostCard key={postObj.slug} featured={i === 0} post={postObj} />
-            ))}
-          </div>
-        </>
-      )}
-    </>
+    <div className="border-t border-border">
+      {posts.map((post, i) => (
+        <PostCard
+          key={post.id}
+          post={post}
+          featured={featureFirst && i === 0}
+        />
+      ))}
+    </div>
   );
 };
 

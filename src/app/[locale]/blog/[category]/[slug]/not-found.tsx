@@ -1,42 +1,17 @@
-import { SearchIcon } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-import { Kbd } from "@/components/ui/kbd";
+import NotFoundView from "@/components/not-found-view";
 
-const Page = () => {
+const PostNotFound = async () => {
+  const t = await getTranslations("Errors");
   return (
-    <Empty>
-      <EmptyHeader>
-        <EmptyTitle>404 - Not Found</EmptyTitle>
-        <EmptyDescription>
-          The post you&apos;re looking for doesn&apos;t exist. Try searching for
-          what you need below.
-        </EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <InputGroup className="sm:w-3/4">
-          <InputGroupInput placeholder="Try searching for post..." />
-          <InputGroupAddon>
-            <SearchIcon />
-          </InputGroupAddon>
-          <InputGroupAddon align="inline-end">
-            <Kbd>/</Kbd>
-          </InputGroupAddon>
-        </InputGroup>
-      </EmptyContent>
-    </Empty>
+    <NotFoundView
+      title={t("postNotFoundTitle")}
+      description={t("postNotFoundDesc")}
+      backHref="/blog"
+      backLabel={t("backToPosts")}
+    />
   );
 };
 
-export default Page;
+export default PostNotFound;

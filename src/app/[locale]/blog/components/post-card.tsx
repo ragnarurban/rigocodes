@@ -1,41 +1,49 @@
-import Link from "next/link";
+import { useFormatter, useLocale } from "next-intl";
 
-import type { getPosts } from "@/lib/post";
+import { localizePost, postHref } from "@/lib/post-utils";
+import { cn } from "@/lib/utils";
+import { Link } from "@/navigation";
+
+import FiledUnder from "./filed-under";
+
+import type { PostCardData } from "@/lib/post-queries";
 
 type Props = {
-  post: Awaited<ReturnType<typeof getPosts>>[number];
+  post: PostCardData;
   featured?: boolean;
 };
 
 const PostCard = ({ post, featured = false }: Props) => {
+  const locale = useLocale();
+  const format = useFormatter();
+  const { title, description } = localizePost(post, locale);
+
   return (
     <Link
-      href={`/blog/${post?.category.key}/${post?.slug}`}
+      href={postHref(post)}
       className="group block border-b border-border py-6 transition-colors hover:bg-muted/30"
     >
-      <div className="mono mb-2 flex items-center gap-3 text-xs text-muted-foreground">
-        <span>{post?.createdAt.toLocaleDateString()}</span>
-        <span>·</span>
-        <span>{post?.readingTime}</span>
+      <div className="mb-2 flex items-center gap-3 font-mono text-xs text-muted-foreground">
+        <time dateTime={post.createdAt.toISOString()}>
+          {format.dateTime(post.createdAt, {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })}
+        </time>
+        <span aria-hidden>·</span>
+        <span>{post.readingTime}</span>
       </div>
       <h3
-        className={`font-display ${featured ? "text-3xl md:text-4xl" : "text-xl md:text-2xl"} font-semibold leading-tight text-balance group-hover:text-accent transition-colors`}
+        className={cn(
+          "font-heading font-semibold leading-tight text-balance transition-colors group-hover:text-primary",
+          featured ? "text-3xl md:text-4xl" : "text-xl md:text-2xl",
+        )}
       >
-        {post?.title}
+        {title}
       </h3>
-      <p className="mt-2 max-w-2xl text-muted-foreground">
-        {post?.description}
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {post?.tags?.map((tag) => (
-          <span
-            key={`${post?.title}-${tag.name}`}
-            className="mono rounded-md bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
-          >
-            {tag.name}
-          </span>
-        ))}
-      </div>
+      <p className="mt-2 max-w-2xl text-muted-foreground">{description}</p>
+      <FiledUnder items={post.tags.map((tag) => tag.name)} className="mt-3" />
     </Link>
   );
 };

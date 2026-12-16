@@ -110,11 +110,97 @@ model Post {
   esDesc  String?
   esBody  String?
 
+  // Reader interactions. Likes are rows (one per visitor) so they can be
+  // toggled; views and shares are plain counters.
+  views  Int        @default(0)
+  shares Int        @default(0)
+  likes  PostLike[]
+
+  // Optional multi-part series membership, ordered by seriesOrder.
+  seriesId    Int?
+  series      Series? @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  seriesOrder Int?
+
+  // Showcase posts can describe a project (status, stack, links).
+  project Project?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([slug, title])
   @@index([slug])
+  @@index([seriesId])
+}
+
+model PostLike {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  // Anonymous id from the visitor_id cookie, see src/lib/visitor.ts.
+  visitorId String
+  createdAt DateTime @default(now())
+
+  @@unique([postId, visitorId])
+}
+
+model Series {
+  id      Int     @id @default(autoincrement())
+  slug    String  @unique
+  title   String
+  esTitle String?
+  posts   Post[]
+}
+
+enum ProjectStatus {
+  LIVE
+  IN_PROGRESS
+  ARCHIVED
+}
+
+model Project {
+  id           Int           @id @default(autoincrement())
+  postId       Int           @unique
+  post         Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  status       ProjectStatus @default(IN_PROGRESS)
+  role         String?
+  year         Int?
+  // Comma separated, same format as the post editor's tags field.
+  stack        String        @default("")
+  // One highlight per line.
+  highlights   String        @default("")
+  esHighlights String?
+  demoUrl      String?
+  repoUrl      String?
+}
+
+// Technology news, ingested from the official feeds in src/lib/news/sources.ts.
+
+model NewsSource {
+  id            Int        @id @default(autoincrement())
+  key           String     @unique
+  name          String
+  website       String
+  feedUrl       String
+  topic         String
+  lastFetchedAt DateTime?
+  // Set when the last fetch failed, cleared on the next success.
+  lastError     String?
+  items         NewsItem[]
+}
+
+model NewsItem {
+  id          Int        @id @default(autoincrement())
+  sourceId    Int
+  source      NewsSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  url         String     @unique
+  title       String
+  summary     String?
+  topic       String
+  security    Boolean    @default(false)
+  publishedAt DateTime
+  createdAt   DateTime   @default(now())
+
+  @@index([publishedAt])
 }
 
 model Suggestion {

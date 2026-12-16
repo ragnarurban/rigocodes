@@ -1,12 +1,17 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-const PostListSkeleton = () => {
+/** Placeholder rows shaped like PostCard. */
+const PostListSkeleton = ({ rows = 3 }: { rows?: number }) => {
   return (
-    <div className="flex w-full max-w-xs flex-col gap-2">
-      <Skeleton className="h-4 w-2/4" />
-      <Skeleton className="h-4 w-3/4" />
-      <Skeleton className="h-4 w-full" />
-      <Skeleton className="h-4 w-2/4" />
+    <div className="border-t border-border" aria-busy="true">
+      {Array.from({ length: rows }, (_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder rows never reorder
+        <div key={i} className="space-y-3 border-b border-border py-6">
+          <Skeleton className="h-3 w-40" />
+          <Skeleton className="h-6 w-3/4" />
+          <Skeleton className="h-4 w-full max-w-2xl" />
+        </div>
+      ))}
     </div>
   );
 };

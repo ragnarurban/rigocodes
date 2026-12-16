@@ -6,6 +6,9 @@ import { getTestDatabaseUrl, resetDatabase, testDb } from "./db";
 getTestDatabaseUrl();
 
 // Server actions call revalidatePath, which only works inside a Next.js request.
+// `server-only` throws outside a React Server environment; tests are server code.
+vi.mock("server-only", () => ({}));
+
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
   revalidateTag: vi.fn(),

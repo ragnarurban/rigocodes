@@ -1,10 +1,10 @@
 "use client";
 import { Lock } from "lucide-react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { useActionState } from "react";
 
 import { adminLogin } from "@/lib/auth-server";
+import { Link } from "@/navigation";
 
 const initialState = {
   error: null,
@@ -22,7 +22,7 @@ const Page = () => {
         <div className="mb-4 inline-grid h-12 w-12 place-items-center rounded-xl bg-accent/15 text-accent">
           <Lock className="h-5 w-5" />
         </div>
-        <h1 className="font-display text-3xl font-semibold">Admin dashboard</h1>
+        <h1 className="font-heading text-3xl font-semibold">Admin dashboard</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Enter your admin password.
         </p>
@@ -47,7 +47,7 @@ const Page = () => {
           </button>
           <Link
             href="/"
-            className="block text-center mono text-xs text-muted-foreground hover:text-accent"
+            className="link-print block text-center text-sm text-muted-foreground"
           >
             ← Home
           </Link>

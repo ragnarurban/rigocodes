@@ -1,22 +1,31 @@
-import { createPost, editPost, getPost } from "@/lib/post";
+import { notFound } from "next/navigation";
+
+import { createPost, editPost } from "@/lib/post";
+import { getPostForEdit } from "@/lib/post-queries";
 
 import PostEditorForm from "./components/post-editor-form";
 
 type Props = {
-  searchParams: { id?: number };
+  searchParams: Promise<{ id?: string }>;
 };
 
 const Page = async ({ searchParams }: Props) => {
-  let post = null;
-  let action = createPost;
   const { id } = await searchParams;
 
-  if (id) {
-    post = await getPost({ id: Number(id) });
-    action = editPost;
+  if (!id) {
+    return (
+      <PostEditorForm initialPost={null} action={createPost} isEdit={false} />
+    );
   }
 
-  return <PostEditorForm initialPost={post} action={action} isEdit={!!id} />;
+  const postId = Number(id);
+  const post =
+    Number.isInteger(postId) && postId > 0
+      ? await getPostForEdit(postId)
+      : null;
+  if (!post) notFound();
+
+  return <PostEditorForm initialPost={post} action={editPost} isEdit />;
 };
 
 export default Page;

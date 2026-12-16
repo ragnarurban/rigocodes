@@ -1,15 +1,16 @@
-import { CodeXml } from "lucide-react";
-import Link from "next/link";
+import { site } from "@/config/site";
+import { Link } from "@/navigation";
 
 function Logo() {
   return (
-    <Link href="/" className="flex align-middle items-center">
-      <CodeXml />
-      <h1 className="ml-2 font-heading text-lg font-semibold tracking-wider text-foreground uppercase">
-        RIGO
-        <span className="text-2xl text-green-700 ">.</span>
-      </h1>
-      <span className="sr-only">RigoCodes logo</span>
+    <Link
+      href="/"
+      className="flex items-center gap-2 font-heading text-lg font-semibold tracking-tight"
+    >
+      <span>
+        rigo<span className="text-primary">.</span>dev
+      </span>
+      <span className="sr-only">{site.name}</span>
     </Link>
   );
 }

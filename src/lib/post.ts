@@ -3,9 +3,14 @@
 import { revalidatePath } from "next/cache";
 import * as z from "zod";
 
+import { localizePost, postHref, slugify } from "./post-utils";
 import prisma from "./prisma";
+import { requireAdmin } from "./require-admin";
 
 import type { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
+import type { Prisma } from "@/generated/prisma/client";
+
+// Post server actions. Read queries live in post-queries.ts.
 
 const schema = z.object({
   title: z.string().trim().min(3).max(120),
@@ -45,6 +50,98 @@ const schema = z.object({
     .max(9000),
 });
 
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((value) => value || null);
+
+const optionalUrl = z
+  .union([z.literal(""), z.url({ protocol: /^https?$/ })])
+  .optional()
+  .transform((value) => value || null);
+
+// Series and project fields from the editor's "Extras" section.
+const extrasSchema = z.object({
+  seriesTitle: optionalText(120),
+  seriesEsTitle: optionalText(120),
+  seriesOrder: z.coerce.number().int().min(1).max(999).optional(),
+  hasProject: z.literal("on").optional(),
+  projectStatus: z.enum(["LIVE", "IN_PROGRESS", "ARCHIVED"]).optional(),
+  projectRole: optionalText(80),
+  projectYear: z.coerce.number().int().min(1990).max(2100).optional(),
+  projectStack: z.string().trim().max(300).optional().default(""),
+  projectHighlights: z.string().trim().max(2000).optional().default(""),
+  projectEsHighlights: optionalText(2000),
+  projectDemoUrl: optionalUrl,
+  projectRepoUrl: optionalUrl,
+});
+
+type Extras = z.infer<typeof extrasSchema>;
+
+/** Reads the extras from FormData, treating empty inputs as missing. */
+function parseExtras(formData: FormData) {
+  const raw: Record<string, string> = {};
+  for (const key of Object.keys(extrasSchema.shape)) {
+    const value = formData.get(key);
+    if (typeof value === "string" && value.trim() !== "") raw[key] = value;
+  }
+  return extrasSchema.safeParse(raw);
+}
+
+async function applyExtras(
+  tx: Prisma.TransactionClient,
+  postId: number,
+  extras: Extras,
+) {
+  let seriesId: number | null = null;
+  if (extras.seriesTitle) {
+    const slug = slugify(extras.seriesTitle);
+    const series = await tx.series.upsert({
+      where: { slug },
+      update: {
+        title: extras.seriesTitle,
+        ...(extras.seriesEsTitle ? { esTitle: extras.seriesEsTitle } : {}),
+      },
+      create: {
+        slug,
+        title: extras.seriesTitle,
+        esTitle: extras.seriesEsTitle,
+      },
+    });
+    seriesId = series.id;
+  }
+  await tx.post.update({
+    where: { id: postId },
+    data: {
+      seriesId,
+      seriesOrder: seriesId ? (extras.seriesOrder ?? 1) : null,
+    },
+  });
+
+  if (!extras.hasProject) {
+    await tx.project.deleteMany({ where: { postId } });
+    return;
+  }
+  const project = {
+    status: extras.projectStatus ?? "IN_PROGRESS",
+    role: extras.projectRole,
+    year: extras.projectYear ?? null,
+    stack: extras.projectStack,
+    highlights: extras.projectHighlights,
+    esHighlights: extras.projectEsHighlights,
+    demoUrl: extras.projectDemoUrl,
+    repoUrl: extras.projectRepoUrl,
+  };
+  await tx.project.upsert({
+    where: { postId },
+    update: project,
+    create: { postId, ...project },
+  });
+}
+
 function parseTags(s: string) {
   return [
     ...new Set(
@@ -56,16 +153,7 @@ function parseTags(s: string) {
   ];
 }
 
-function slugify(s: string) {
-  return s
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 80);
-}
-
-export const createPost = async (_prevState: any, formData: FormData) => {
+function parsePostForm(formData: FormData) {
   const {
     slug,
     title,
@@ -80,8 +168,8 @@ export const createPost = async (_prevState: any, formData: FormData) => {
     esBody,
   } = Object.fromEntries(formData);
 
-  const parsed = schema.safeParse({
-    slug,
+  return schema.safeParse({
+    slug: slug || slugify(String(title ?? "")),
     title,
     description,
     category,
@@ -93,186 +181,130 @@ export const createPost = async (_prevState: any, formData: FormData) => {
     esDesc,
     esBody,
   });
+}
+
+function revalidatePosts() {
+  revalidatePath("/[locale]", "layout");
+}
+
+export const createPost = async (_prevState: unknown, formData: FormData) => {
+  await requireAdmin();
+
+  const parsed = parsePostForm(formData);
   if (!parsed.success) {
-    return {
-      error: parsed.error.issues[0]?.message ?? "Invalid input",
-    };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  }
+  const extras = parseExtras(formData);
+  if (!extras.success) {
+    return { error: extras.error.issues[0]?.message ?? "Invalid extras" };
   }
 
-  const finalSlug = parsed.data.slug || slugify(parsed.data.title);
-  if (!finalSlug || !title) return;
-
   try {
-    await prisma.post.create({
-      data: {
-        title: parsed.data.title,
-        slug: parsed.data.slug,
-        description: parsed.data.description,
-        category: { connect: { key: parsed.data.category } },
-        content: parsed.data.content,
-        createdAt: parsed.data.createdAt,
-        readingTime: parsed.data.readingTime,
-        tags: {
-          connectOrCreate: parseTags(parsed.data.tags).map((name) => ({
-            where: { name },
-            create: { name, translationKey: name },
-          })),
-        },
+    await prisma.$transaction(async (tx) => {
+      const post = await tx.post.create({
+        data: {
+          title: parsed.data.title,
+          slug: parsed.data.slug,
+          description: parsed.data.description,
+          category: { connect: { key: parsed.data.category } },
+          content: parsed.data.content,
+          createdAt: parsed.data.createdAt,
+          readingTime: parsed.data.readingTime,
+          tags: {
+            connectOrCreate: parseTags(parsed.data.tags).map((name) => ({
+              where: { name },
+              create: { name, translationKey: name },
+            })),
+          },
 
-        esTitle: parsed.data.esTitle,
-        esDesc: parsed.data.esDesc,
-        esBody: parsed.data.esBody,
-      },
+          esTitle: parsed.data.esTitle,
+          esDesc: parsed.data.esDesc,
+          esBody: parsed.data.esBody,
+        },
+      });
+      await applyExtras(tx, post.id, extras.data);
     });
 
-    return {
-      success: "Form submitted!",
-    };
+    revalidatePosts();
+    return { success: "Form submitted!" };
   } catch (e: unknown) {
     const errorObject = e as PrismaClientKnownRequestError;
     return {
-      error: `API ERROR: ${errorObject?.meta?.originalMessage}`,
+      error: `API ERROR: ${errorObject?.meta?.originalMessage ?? errorObject?.message}`,
     };
   }
 };
 
-export const editPost = async (_prevState: any, formData: FormData) => {
-  const id = formData.get("id");
+export const editPost = async (_prevState: unknown, formData: FormData) => {
+  await requireAdmin();
 
-  if (!id) {
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id) || id <= 0) {
     return { error: "Post ID is required" };
   }
 
-  const {
-    slug,
-    title,
-    description,
-    category,
-    createdAt,
-    readingTime,
-    tags,
-    content,
-    esTitle,
-    esDesc,
-    esBody,
-  } = Object.fromEntries(formData);
-
-  const parsed = schema.safeParse({
-    slug,
-    title,
-    description,
-    category,
-    createdAt: new Date(createdAt as string),
-    readingTime,
-    tags,
-    content,
-    esTitle,
-    esDesc,
-    esBody,
-  });
+  const parsed = parsePostForm(formData);
   if (!parsed.success) {
-    console.log("Error ", parsed.error);
-    return {
-      error: parsed.error.issues[0]?.message ?? "Invalid input",
-    };
+    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  }
+  const extras = parseExtras(formData);
+  if (!extras.success) {
+    return { error: extras.error.issues[0]?.message ?? "Invalid extras" };
   }
 
-  const finalSlug = parsed.data.slug || slugify(parsed.data.title);
-  if (!finalSlug || !title) return;
-
   try {
-    await prisma.post.update({
-      where: {
-        id: Number(id),
-      },
-      data: {
-        title: parsed.data.title,
-        slug: parsed.data.slug,
-        description: parsed.data.description,
-        category: { connect: { key: parsed.data.category } },
-        content: parsed.data.content,
-        createdAt: parsed.data.createdAt,
-        readingTime: parsed.data.readingTime,
-        tags: {
-          set: [],
-          connectOrCreate: parseTags(parsed.data.tags).map((name) => ({
-            where: { name },
-            create: { name, translationKey: name },
-          })),
+    await prisma.$transaction(async (tx) => {
+      await tx.post.update({
+        where: { id },
+        data: {
+          title: parsed.data.title,
+          slug: parsed.data.slug,
+          description: parsed.data.description,
+          category: { connect: { key: parsed.data.category } },
+          content: parsed.data.content,
+          createdAt: parsed.data.createdAt,
+          readingTime: parsed.data.readingTime,
+          tags: {
+            set: [],
+            connectOrCreate: parseTags(parsed.data.tags).map((name) => ({
+              where: { name },
+              create: { name, translationKey: name },
+            })),
+          },
+
+          esTitle: parsed.data.esTitle,
+          esDesc: parsed.data.esDesc,
+          esBody: parsed.data.esBody,
         },
-
-        esTitle: parsed.data.esTitle,
-        esDesc: parsed.data.esDesc,
-        esBody: parsed.data.esBody,
-      },
+      });
+      await applyExtras(tx, id, extras.data);
     });
 
-    return {
-      success: "Form submitted!",
-    };
+    revalidatePosts();
+    return { success: "Form submitted!" };
   } catch (e: unknown) {
-    // Not working
     const errorObject = e as PrismaClientKnownRequestError;
-    console.log("Error is ", errorObject);
     return {
-      error: `API ERROR: ${errorObject?.meta?.originalMessage}`,
+      error: `API ERROR: ${errorObject?.meta?.originalMessage ?? errorObject?.message}`,
     };
-  }
-};
-
-type PostFilter = {
-  categoryId?: number;
-  slug?: string;
-  id?: number;
-};
-
-export const getPosts = async (filters: PostFilter = {}) => {
-  try {
-    // const where =
-    const posts = await prisma.post.findMany({
-      where: filters,
-      include: {
-        category: true, // Includes associated category info in results
-        tags: true, // Includes array of active tag relations
-      },
-    });
-    return posts;
-  } catch (error) {
-    // error handling, for now pass
-    console.log("Error ", error);
-    return [];
-  }
-};
-
-export const getPost = async (filters: PostFilter = {}) => {
-  try {
-    const posts = await prisma.post.findFirst({
-      where: filters,
-      include: {
-        category: true,
-        tags: true,
-      },
-    });
-    return posts;
-  } catch {
-    // error handling, for now pass
   }
 };
 
 export const deletePost = async (id: number) => {
+  await requireAdmin();
+
   try {
     const post = await prisma.post.delete({
       where: {
         id,
       },
     });
-    revalidatePath("/admin");
+    revalidatePosts();
     return {
       success: true,
       message: `Post ${post.id} deleted succesfully`,
     };
   } catch {
-    // error handling, for now pass
     return {
       success: false,
       message: "Error while deleting post.",
@@ -280,7 +312,55 @@ export const deletePost = async (id: number) => {
   }
 };
 
-// Accesibility
-// JSON-LD Structured Data: Inject a BlogPosting schema into every page.
-// Automatic Heading IDs: Use rehype-slug to automatically add IDs to all h2 and h3 tags.
-// This allows users to link directly to sections and helps screen readers navigate the document outline.
+export type SearchResult = {
+  href: string;
+  title: string;
+  category: string;
+};
+
+const searchSchema = z.object({
+  query: z.string().trim().min(2).max(80),
+  locale: z.enum(["en", "es"]),
+});
+
+/**
+ * Case-insensitive title/description search in both languages for the
+ * navbar. Raw SQL so it behaves the same on Postgres and local SQLite.
+ */
+export const searchPosts = async (
+  query: string,
+  locale: string,
+): Promise<SearchResult[]> => {
+  const parsed = searchSchema.safeParse({ query, locale });
+  if (!parsed.success) return [];
+
+  const escaped = parsed.data.query.toLowerCase().replace(/[\\%_]/g, "\\$&");
+  const pattern = `%${escaped}%`;
+
+  try {
+    const matches = await prisma.$queryRaw<{ id: number }[]>`
+      SELECT id FROM "Post"
+      WHERE LOWER(title) LIKE ${pattern} ESCAPE '\\'
+         OR LOWER(description) LIKE ${pattern} ESCAPE '\\'
+         OR LOWER(COALESCE("esTitle", '')) LIKE ${pattern} ESCAPE '\\'
+         OR LOWER(COALESCE("esDesc", '')) LIKE ${pattern} ESCAPE '\\'
+      ORDER BY "createdAt" DESC
+      LIMIT 5
+    `;
+    if (matches.length === 0) return [];
+
+    const posts = await prisma.post.findMany({
+      where: { id: { in: matches.map((m) => Number(m.id)) } },
+      include: { category: true },
+      orderBy: { createdAt: "desc" },
+    });
+    return posts.map((post) => ({
+      href: postHref(post),
+      title: localizePost(post, parsed.data.locale).title,
+      category: post.category.name,
+    }));
+  } catch (error) {
+    console.error("searchPosts failed", error);
+    return [];
+  }
+};
