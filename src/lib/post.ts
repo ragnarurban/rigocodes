@@ -290,25 +290,68 @@ export const editPost = async (_prevState: unknown, formData: FormData) => {
   }
 };
 
-export const deletePost = async (id: number) => {
+type ActionResult = { success?: string; error?: string };
+
+const postIdSchema = z.number().int().positive();
+
+/** Publishes or unpublishes a post. publishedAt keeps the first publication. */
+export const setPostPublished = async (
+  id: number,
+  published: boolean,
+): Promise<ActionResult> => {
   await requireAdmin();
 
+  const parsed = z
+    .object({ id: postIdSchema, published: z.boolean() })
+    .safeParse({ id, published });
+  if (!parsed.success) return { error: "Invalid input" };
+
   try {
-    const post = await prisma.post.delete({
-      where: {
-        id,
-      },
+    const post = await prisma.post.findUnique({
+      where: { id: parsed.data.id },
+      select: { publishedAt: true },
+    });
+    if (!post) return { error: "Post not found." };
+
+    await prisma.post.update({
+      where: { id: parsed.data.id },
+      data: parsed.data.published
+        ? { published: true, publishedAt: post.publishedAt ?? new Date() }
+        : { published: false },
     });
     revalidatePosts();
     return {
-      success: true,
-      message: `Post ${post.id} deleted succesfully`,
+      success: parsed.data.published ? "Post published." : "Post unpublished.",
     };
-  } catch {
-    return {
-      success: false,
-      message: "Error while deleting post.",
-    };
+  } catch (error) {
+    console.error("setPostPublished failed", error);
+    return { error: "Error while updating post." };
+  }
+};
+
+/** Deletes an unpublished post. Published posts must be unpublished first. */
+export const deletePost = async (id: number): Promise<ActionResult> => {
+  await requireAdmin();
+
+  const parsed = postIdSchema.safeParse(id);
+  if (!parsed.success) return { error: "Invalid input" };
+
+  try {
+    // The condition is part of the delete, so a post published in the
+    // meantime (e.g. from another tab) is never removed.
+    const { count } = await prisma.post.deleteMany({
+      where: { id: parsed.data, published: false },
+    });
+    if (count === 0) {
+      return {
+        error: "Post not found or still published. Unpublish it first.",
+      };
+    }
+    revalidatePosts();
+    return { success: "Post deleted." };
+  } catch (error) {
+    console.error("deletePost failed", error);
+    return { error: "Error while deleting post." };
   }
 };
 
@@ -324,7 +367,7 @@ const searchSchema = z.object({
 });
 
 /**
- * Case-insensitive title/description search in both languages for the
+ * Case-insensitive title/description search over published posts in both languages for the
  * navbar. Raw SQL so it behaves the same on Postgres and local SQLite.
  */
 export const searchPosts = async (
@@ -340,10 +383,12 @@ export const searchPosts = async (
   try {
     const matches = await prisma.$queryRaw<{ id: number }[]>`
       SELECT id FROM "Post"
-      WHERE LOWER(title) LIKE ${pattern} ESCAPE '\\'
-         OR LOWER(description) LIKE ${pattern} ESCAPE '\\'
-         OR LOWER(COALESCE("esTitle", '')) LIKE ${pattern} ESCAPE '\\'
-         OR LOWER(COALESCE("esDesc", '')) LIKE ${pattern} ESCAPE '\\'
+      WHERE published AND (
+        LOWER(title) LIKE ${pattern} ESCAPE '\\'
+        OR LOWER(description) LIKE ${pattern} ESCAPE '\\'
+        OR LOWER(COALESCE("esTitle", '')) LIKE ${pattern} ESCAPE '\\'
+        OR LOWER(COALESCE("esDesc", '')) LIKE ${pattern} ESCAPE '\\'
+      )
       ORDER BY "createdAt" DESC
       LIMIT 5
     `;

@@ -29,7 +29,9 @@ const PostEditorForm = ({ initialPost, action, isEdit }: Props) => {
       {state?.success && (
         <div className="mt-8 flex items-center gap-3 rounded-md border border-primary/40 bg-primary/10 p-4 text-primary mb-8">
           <Check className="h-5 w-5" />
-          {isEdit ? "Post updated!" : "Post created!"}
+          {isEdit
+            ? "Post updated!"
+            : "Post created as a draft. Publish it from the posts list."}
         </div>
       )}
 

@@ -4,12 +4,17 @@ import { cache } from "react";
 
 import { rankRelated } from "./post-utils";
 import prisma from "./prisma";
-import { requireAdmin } from "./require-admin";
+import { getAdminSession, requireAdmin } from "./require-admin";
 import { getVisitorId } from "./visitor";
+
+import type { Prisma } from "@/generated/prisma/client";
 
 // Read queries for posts. They live outside the "use server" files so they
 // are not exposed as server actions. Errors are not swallowed: a failing
 // query reaches the nearest error.tsx instead of looking like an empty list.
+//
+// Public reads must filter on `published: true`. Unpublished posts are only
+// returned by the admin-only reads at the end of this file.
 
 const cardInclude = { category: true, tags: true } as const;
 
@@ -21,13 +26,14 @@ type PostListFilter = {
   skip?: number;
 };
 
+/** Published posts, newest first. */
 export async function getPosts({
   categoryId,
   take,
   skip,
 }: PostListFilter = {}) {
   return prisma.post.findMany({
-    where: categoryId ? { categoryId } : undefined,
+    where: { published: true, categoryId },
     include: cardInclude,
     orderBy: { createdAt: "desc" },
     take,
@@ -37,44 +43,54 @@ export async function getPosts({
 
 export async function countPosts(categoryId?: number) {
   return prisma.post.count({
-    where: categoryId ? { categoryId } : undefined,
+    where: { published: true, categoryId },
   });
 }
 
-/** Visible categories with their post counts, for the blog filter chips. */
+/** Visible categories with their published post counts, for the blog filter chips. */
 export async function getCategoriesWithCounts() {
   return prisma.category.findMany({
     where: { id: { not: 1 } },
-    include: { _count: { select: { posts: true } } },
+    include: { _count: { select: { posts: { where: { published: true } } } } },
     orderBy: { id: "asc" },
   });
 }
 
 /**
- * Everything the post page needs. Wrapped in `cache` so generateMetadata and
+ * Everything the post page needs. The series lists published parts, plus the
+ * unpublished post being previewed when its id is given.
+ */
+const detailInclude = (previewId?: number) =>
+  ({
+    ...cardInclude,
+    project: true,
+    series: {
+      include: {
+        posts: {
+          where: previewId
+            ? { OR: [{ published: true }, { id: previewId }] }
+            : { published: true },
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            esTitle: true,
+            category: { select: { key: true } },
+          },
+          orderBy: [{ seriesOrder: "asc" }, { createdAt: "asc" }],
+        },
+      },
+    },
+  }) satisfies Prisma.PostInclude;
+
+/**
+ * A published post by its slug, or null. Wrapped in `cache` so generateMetadata and
  * the page share one query per request.
  */
 export const getPostBySlug = cache(async (slug: string) => {
   return prisma.post.findFirst({
-    where: { slug },
-    include: {
-      ...cardInclude,
-      project: true,
-      series: {
-        include: {
-          posts: {
-            select: {
-              id: true,
-              slug: true,
-              title: true,
-              esTitle: true,
-              category: { select: { key: true } },
-            },
-            orderBy: [{ seriesOrder: "asc" }, { createdAt: "asc" }],
-          },
-        },
-      },
-    },
+    where: { slug, published: true },
+    include: detailInclude(),
   });
 });
 
@@ -87,6 +103,7 @@ export async function getRelatedPosts(post: PostDetailData, limit = 3) {
   const candidates = await prisma.post.findMany({
     where: {
       id: { not: post.id },
+      published: true,
       OR: [
         { categoryId: post.categoryId },
         ...(tagIds.length ? [{ tags: { some: { id: { in: tagIds } } } }] : []),
@@ -122,6 +139,27 @@ export async function getPostStats(postId: number) {
 export type PostStats = Awaited<ReturnType<typeof getPostStats>>;
 
 // Admin-only reads.
+
+/** Every post, published or not, for the dashboard list. */
+export async function getAdminPosts() {
+  await requireAdmin();
+  return prisma.post.findMany({
+    include: { category: true },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+/**
+ * A post in any state for the preview page. Returns null for non-admins, so
+ * they get the same 404 as for a post that does not exist.
+ */
+export const getPostForPreview = cache(async (id: number) => {
+  if (!(await getAdminSession())) return null;
+  return prisma.post.findUnique({
+    where: { id },
+    include: detailInclude(id),
+  });
+});
 
 export async function getPostForEdit(id: number) {
   await requireAdmin();

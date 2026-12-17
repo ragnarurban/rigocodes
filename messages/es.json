@@ -104,7 +104,8 @@
     "nextPart": "Siguiente parte",
     "related": "Artículos relacionados",
     "filedUnder": "archivado en",
-    "builtWith": "hecho con"
+    "builtWith": "hecho con",
+    "previewNotice": "Vista previa: este artículo no está publicado. Solo vos podés verlo."
   },
   "News": {
     "metaTitle": "Noticias de tecnología",
