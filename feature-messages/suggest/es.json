@@ -1,0 +1,25 @@
+{
+  "Nav": {
+    "suggest": "Sugerencias"
+  },
+  "Footer": {
+    "suggest": "Sugerir un tema"
+  },
+  "Common": {
+    "emptyCardSuggest": "Sugerir un tema"
+  },
+  "Forms": {
+    "duplicateTopic": "Por favor sugerí un tema diferente"
+  },
+  "Suggest": {
+    "title": "Sugerir un tema",
+    "description": "Si tenes alguna duda o te gustaria que cree una tutorial acerca de un tema especifico, llena el siguiente formulario",
+    "topic": "Tema",
+    "category": "Categoria",
+    "details": "Detalles",
+    "pendingBtn": "Enviando...",
+    "sendBtn": "Enviar",
+    "thankYou": "Gracias por tu sugerencia!",
+    "backBtn": "Inicio"
+  }
+}

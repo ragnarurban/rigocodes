@@ -1,14 +1,11 @@
 {
   "Meta": {
     "title": "RigoDev — Web development, game development and projects",
-    "description": "Personal blog of a software engineer: web development, game development, side projects and a technology news feed."
+    "description": "Personal blog of a software engineer: web development, game development and side projects."
   },
   "Nav": {
     "blog": "Blog",
     "showcase": "Showcase",
-    "news": "News",
-    "contact": "Contact",
-    "suggest": "Suggest",
     "search": "Search posts…",
     "searchLabel": "Search posts",
     "searching": "Searching…",
@@ -23,8 +20,6 @@
   },
   "Footer": {
     "tagline": "Built with care",
-    "suggest": "Suggest a topic",
-    "contact": "Contact",
     "admin": "Admin",
     "rss": "RSS feed"
   },
@@ -45,10 +40,6 @@
     "sectionUncatTitle": "Uncategorized",
     "sectionUncatDescription": "Posts that don't fit a section yet.",
     "sectionBtn": "Explore",
-    "newsSubtitle": "Technology watch",
-    "newsTitle": "News worth keeping up with.",
-    "newsDescription": "The latest from Node.js, React, Next.js, TypeScript and Python, plus security advisories — straight from the source.",
-    "newsBtn": "Read the news",
     "latestSubtitle": "Latest",
     "latestTitle": "Recent writing.",
     "viewAll": "View all"
@@ -59,7 +50,6 @@
     "emptyCardTitleLabel": "New {label} content is brewing",
     "emptyCardSubtitle": "I'm working on something here. Check back soon — or read what's already published.",
     "emptyCardReadBtn": "Read blog posts",
-    "emptyCardSuggest": "Suggest a topic",
     "backToAllPostsBtn": "Back to all posts"
   },
   "Blog": {
@@ -107,25 +97,6 @@
     "builtWith": "built with",
     "previewNotice": "Preview: this post is not published. Only you can see it."
   },
-  "News": {
-    "metaTitle": "Technology news",
-    "metaDescription": "Releases, important updates and security advisories for Node.js, React, Next.js, TypeScript and Python, from official sources.",
-    "eyebrow": "The technology pulse",
-    "title": "News",
-    "description": "Releases, important updates and security patches. Straight from the official sources.",
-    "checked": "Checked {date} UTC",
-    "neverChecked": "Not checked yet",
-    "refresh": "Refresh news",
-    "topics": "News topics",
-    "all": "All",
-    "security": "Security",
-    "unavailable": "Sources temporarily unavailable: {sources}. Their links are still available.",
-    "empty": "No updates available right now.",
-    "more": "More updates",
-    "onTheWire": "On the wire",
-    "note": "Official updates; excerpts in their original language. Refreshed at most every 15 minutes.",
-    "loading": "Checking the latest updates…"
-  },
   "Errors": {
     "notFoundTitle": "Page not found",
     "notFoundDesc": "The page you're looking for doesn't exist or has moved.",
@@ -138,34 +109,8 @@
     "errorRef": "Reference: {digest}",
     "retry": "Try again"
   },
-  "Contact": {
-    "subtitle": "Contact",
-    "title": "Let's build something",
-    "titleColor": "good",
-    "description": "Whether it's a freelance project, a collaboration, or just a chat about the craft — drop me a line and I'll get back to you within a couple of days.",
-    "messageTitle": "Subject",
-    "messageContent": "Your message",
-    "yourName": "Your name",
-    "pendingBtn": "Submitting...",
-    "sendBtn": "Send",
-    "thankYou": "Thank you!",
-    "backBtn": "Home"
-  },
-  "Suggest": {
-    "title": "Suggest a topic",
-    "description": "If you have any doubts or want me to create a tutorial about an expecific topic, submit the following form",
-    "topic": "Topic",
-    "category": "Category",
-    "details": "Details",
-    "pendingBtn": "Submitting...",
-    "sendBtn": "Send",
-    "thankYou": "Thank you!",
-    "backBtn": "Home"
-  },
   "Forms": {
     "tooManyRequests": "Too many submissions. Please try again in a few minutes.",
-    "tooManyLinks": "Your message contains too many links.",
-    "genericError": "Something went wrong. Please try again later.",
-    "duplicateTopic": "Please suggest a different topic"
+    "genericError": "Something went wrong. Please try again later."
   }
 }

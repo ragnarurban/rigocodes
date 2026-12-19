@@ -58,12 +58,16 @@ const Footer = async () => {
             {t("tagline")} · © {new Date().getFullYear()}
           </p>
           <div className="mt-3 flex gap-4 text-sm text-muted-foreground">
-            <Link href="/suggest" className="link-print">
-              {t("suggest")}
-            </Link>
-            <Link href="/contact" className="link-print">
-              {t("contact")}
-            </Link>
+            {process.env.FEATURE_SUGGEST === "true" && (
+              <Link href="/suggest" className="link-print">
+                {t("suggest")}
+              </Link>
+            )}
+            {process.env.FEATURE_CONTACT === "true" && (
+              <Link href="/contact" className="link-print">
+                {t("contact")}
+              </Link>
+            )}
             {process.env.NODE_ENV === "development" && (
               <Link
                 href="/admin"

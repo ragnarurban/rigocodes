@@ -1,0 +1,33 @@
+{
+  "Meta": {
+    "description": "Blog personal de un ingeniero de software: desarrollo web, desarrollo de juegos, proyectos personales y noticias de tecnología."
+  },
+  "Nav": {
+    "news": "Noticias"
+  },
+  "HomePage": {
+    "newsSubtitle": "Vigilancia tecnológica",
+    "newsTitle": "Noticias que vale la pena seguir.",
+    "newsDescription": "Lo último de Node.js, React, Next.js, TypeScript y Python, más avisos de seguridad — directo de la fuente.",
+    "newsBtn": "Leer las noticias"
+  },
+  "News": {
+    "metaTitle": "Noticias de tecnología",
+    "metaDescription": "Lanzamientos, novedades y avisos de seguridad de Node.js, React, Next.js, TypeScript y Python, de fuentes oficiales.",
+    "eyebrow": "El pulso tecnológico",
+    "title": "Noticias",
+    "description": "Lanzamientos, novedades y parches de seguridad. Directamente de las fuentes oficiales.",
+    "checked": "Consultado {date} UTC",
+    "neverChecked": "Todavía no se consultó",
+    "refresh": "Actualizar noticias",
+    "topics": "Temas",
+    "all": "Todo",
+    "security": "Seguridad",
+    "unavailable": "Fuentes temporalmente no disponibles: {sources}. Sus enlaces siguen disponibles.",
+    "empty": "No hay actualizaciones disponibles por ahora.",
+    "more": "Ver más",
+    "onTheWire": "Fuentes",
+    "note": "Actualizaciones oficiales; extractos en el idioma original. Se actualizan como máximo cada 15 minutos.",
+    "loading": "Buscando las últimas novedades…"
+  }
+}

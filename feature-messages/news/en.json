@@ -1,0 +1,33 @@
+{
+  "Meta": {
+    "description": "Personal blog of a software engineer: web development, game development, side projects and a technology news feed."
+  },
+  "Nav": {
+    "news": "News"
+  },
+  "HomePage": {
+    "newsSubtitle": "Technology watch",
+    "newsTitle": "News worth keeping up with.",
+    "newsDescription": "The latest from Node.js, React, Next.js, TypeScript and Python, plus security advisories — straight from the source.",
+    "newsBtn": "Read the news"
+  },
+  "News": {
+    "metaTitle": "Technology news",
+    "metaDescription": "Releases, important updates and security advisories for Node.js, React, Next.js, TypeScript and Python, from official sources.",
+    "eyebrow": "The technology pulse",
+    "title": "News",
+    "description": "Releases, important updates and security patches. Straight from the official sources.",
+    "checked": "Checked {date} UTC",
+    "neverChecked": "Not checked yet",
+    "refresh": "Refresh news",
+    "topics": "News topics",
+    "all": "All",
+    "security": "Security",
+    "unavailable": "Sources temporarily unavailable: {sources}. Their links are still available.",
+    "empty": "No updates available right now.",
+    "more": "More updates",
+    "onTheWire": "On the wire",
+    "note": "Official updates; excerpts in their original language. Refreshed at most every 15 minutes.",
+    "loading": "Checking the latest updates…"
+  }
+}
