@@ -30,6 +30,7 @@ beforeEach(async () => {
       esTitle: "El poder de los Server Components",
       content: "## Hi",
       readingTime: "5 min",
+      published: true,
       categoryId: category.id,
     },
   });
@@ -40,6 +41,7 @@ beforeEach(async () => {
       description: "Only styles.",
       content: "## Hi",
       readingTime: "2 min",
+      published: true,
       categoryId: category.id,
     },
   });

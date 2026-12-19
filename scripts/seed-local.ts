@@ -100,6 +100,8 @@ async function seedSampleContent() {
       esTitle: "Hola, entorno local",
       esDesc: "Un post de ejemplo cargado en la base SQLite local.",
       readingTime: "1 min",
+      published: true,
+      publishedAt: new Date(),
       categoryId: 2,
       content: [
         "## What is this?",
@@ -165,6 +167,7 @@ async function seedBlogMocks() {
     for (const mock of mockPosts) {
       if (await tx.post.findFirst({ where: { slug: mock.slug } })) continue;
 
+      const createdAt = new Date(Date.now() - mock.daysAgo * 86_400_000);
       const post = await tx.post.create({
         data: {
           slug: mock.slug,
@@ -177,7 +180,9 @@ async function seedBlogMocks() {
           readingTime: mock.readingTime,
           views: mock.views,
           shares: mock.shares,
-          createdAt: new Date(Date.now() - mock.daysAgo * 86_400_000),
+          createdAt,
+          published: true,
+          publishedAt: createdAt,
           category: { connect: { key: mock.category } },
           tags: {
             connectOrCreate: mock.tags.map((name) => ({

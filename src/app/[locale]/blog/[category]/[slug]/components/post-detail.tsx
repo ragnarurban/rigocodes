@@ -21,6 +21,8 @@ import { SeriesOverview, SeriesPager } from "./series";
 type Props = {
   locale: string;
   post: PostDetailData;
+  /** Hides likes, shares and views, which only work on published posts. */
+  preview?: boolean;
 };
 
 async function renderMdx(source: string) {
@@ -41,7 +43,7 @@ async function renderMdx(source: string) {
   }
 }
 
-const PostDetail = async ({ locale, post }: Props) => {
+const PostDetail = async ({ locale, post, preview = false }: Props) => {
   const t = await getTranslations();
   const format = await getFormatter();
   const { title, description, content } = localizePost(post, locale);
@@ -50,7 +52,7 @@ const PostDetail = async ({ locale, post }: Props) => {
   );
   const [body, stats] = await Promise.all([
     renderMdx(content),
-    getPostStats(post.id),
+    preview ? null : getPostStats(post.id),
   ]);
 
   return (
@@ -83,7 +85,9 @@ const PostDetail = async ({ locale, post }: Props) => {
         {description}
       </p>
 
-      <PostInteractions postId={post.id} title={title} initial={stats} />
+      {stats && (
+        <PostInteractions postId={post.id} title={title} initial={stats} />
+      )}
 
       {post.project && <ProjectPanel project={post.project} locale={locale} />}
       {post.series && (

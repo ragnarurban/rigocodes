@@ -104,7 +104,8 @@
     "nextPart": "Next part",
     "related": "Related posts",
     "filedUnder": "filed under",
-    "builtWith": "built with"
+    "builtWith": "built with",
+    "previewNotice": "Preview: this post is not published. Only you can see it."
   },
   "News": {
     "metaTitle": "Technology news",

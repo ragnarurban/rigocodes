@@ -5,7 +5,7 @@ import * as z from "zod";
 import prisma from "./prisma";
 import { getOrCreateVisitorId } from "./visitor";
 
-// Public reader interactions on the post page. They never throw to the
+// Public reader interactions on published posts. They never throw to the
 // client: a failure returns null and the UI keeps its previous numbers.
 
 const postIdSchema = z.number().int().positive();
@@ -15,7 +15,7 @@ export async function trackView(postId: number) {
   if (!parsed.success) return null;
   try {
     const post = await prisma.post.update({
-      where: { id: parsed.data },
+      where: { id: parsed.data, published: true },
       data: { views: { increment: 1 } },
       select: { views: true },
     });
@@ -30,7 +30,7 @@ export async function trackShare(postId: number) {
   if (!parsed.success) return null;
   try {
     const post = await prisma.post.update({
-      where: { id: parsed.data },
+      where: { id: parsed.data, published: true },
       data: { shares: { increment: 1 } },
       select: { shares: true },
     });
@@ -45,6 +45,12 @@ export async function toggleLike(postId: number) {
   const parsed = postIdSchema.safeParse(postId);
   if (!parsed.success) return null;
   try {
+    const post = await prisma.post.findUnique({
+      where: { id: parsed.data, published: true },
+      select: { id: true },
+    });
+    if (!post) return null;
+
     const visitorId = await getOrCreateVisitorId();
     const where = { postId_visitorId: { postId: parsed.data, visitorId } };
     const existing = await prisma.postLike.findUnique({ where });
