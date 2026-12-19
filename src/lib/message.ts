@@ -1,10 +1,8 @@
 "use server";
-import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import * as z from "zod";
 
 import prisma from "./prisma";
-import { requireAdmin } from "./require-admin";
 import {
   countLinks,
   isLikelyBot,
@@ -82,17 +80,4 @@ export const createMessage = async (_prevState: any, formData: FormData) => {
     console.error("[message.ts] Failed to create message", e);
     return { error: t("genericError") };
   }
-};
-
-export const deleteMessage = async (id: number) => {
-  await requireAdmin();
-  const message = await prisma.message.delete({
-    where: {
-      id,
-    },
-  });
-  revalidatePath("/admin");
-  return {
-    success: `Message ${message.id} deleted succesfully`,
-  };
 };

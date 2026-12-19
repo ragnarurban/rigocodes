@@ -26,9 +26,11 @@ const EmptyCategory = async ({ label }: Props) => {
         <Button asChild>
           <Link href="/blog">{t("emptyCardReadBtn")}</Link>
         </Button>
-        <Button variant="link" asChild>
-          <Link href="/suggest">{t("emptyCardSuggest")}</Link>
-        </Button>
+        {process.env.FEATURE_SUGGEST === "true" && (
+          <Button variant="link" asChild>
+            <Link href="/suggest">{t("emptyCardSuggest")}</Link>
+          </Button>
+        )}
       </div>
     </div>
   );

@@ -1,0 +1,25 @@
+{
+  "Nav": {
+    "suggest": "Suggest"
+  },
+  "Footer": {
+    "suggest": "Suggest a topic"
+  },
+  "Common": {
+    "emptyCardSuggest": "Suggest a topic"
+  },
+  "Forms": {
+    "duplicateTopic": "Please suggest a different topic"
+  },
+  "Suggest": {
+    "title": "Suggest a topic",
+    "description": "If you have any doubts or want me to create a tutorial about an expecific topic, submit the following form",
+    "topic": "Topic",
+    "category": "Category",
+    "details": "Details",
+    "pendingBtn": "Submitting...",
+    "sendBtn": "Send",
+    "thankYou": "Thank you!",
+    "backBtn": "Home"
+  }
+}

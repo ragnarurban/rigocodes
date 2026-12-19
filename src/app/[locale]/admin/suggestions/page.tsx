@@ -1,4 +1,4 @@
-import { deleteSuggestion } from "@/lib/suggest";
+import { deleteSuggestion } from "@/lib/suggest-admin";
 import { getSuggestions } from "@/lib/suggest-queries";
 
 import DeleteBtn from "../components/delete-button";

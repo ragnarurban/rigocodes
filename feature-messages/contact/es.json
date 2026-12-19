@@ -1,0 +1,24 @@
+{
+  "Nav": {
+    "contact": "Contacto"
+  },
+  "Footer": {
+    "contact": "Contacto"
+  },
+  "Forms": {
+    "tooManyLinks": "Tu mensaje contiene demasiados enlaces."
+  },
+  "Contact": {
+    "subtitle": "Contacto",
+    "title": "Juntos desarrollemos algo",
+    "titleColor": "genial",
+    "description": "Ya sea un proyecto freelance, una colaboracion, o chatear sobre nuestra pasion compartida — mandame un mensaje y me comunico con vos ni bien sea posible.",
+    "messageTitle": "Asunto",
+    "messageContent": "Tu mensaje",
+    "yourName": "Tu nombre",
+    "pendingBtn": "Enviando...",
+    "sendBtn": "Enviar",
+    "thankYou": "Gracias por tu sugerencia!",
+    "backBtn": "Inicio"
+  }
+}

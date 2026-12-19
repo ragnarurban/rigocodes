@@ -1,14 +1,11 @@
 {
   "Meta": {
     "title": "RigoDev — Desarrollo web, desarrollo de juegos y proyectos",
-    "description": "Blog personal de un ingeniero de software: desarrollo web, desarrollo de juegos, proyectos personales y noticias de tecnología."
+    "description": "Blog personal de un ingeniero de software: desarrollo web, desarrollo de juegos y proyectos personales."
   },
   "Nav": {
     "blog": "Blog",
     "showcase": "Proyectos",
-    "news": "Noticias",
-    "contact": "Contacto",
-    "suggest": "Sugerencias",
     "search": "Buscar artículos…",
     "searchLabel": "Buscar artículos",
     "searching": "Buscando…",
@@ -23,8 +20,6 @@
   },
   "Footer": {
     "tagline": "Creado con cariño",
-    "suggest": "Sugerir un tema",
-    "contact": "Contacto",
     "admin": "Admin",
     "rss": "Feed RSS"
   },
@@ -45,10 +40,6 @@
     "sectionUncatTitle": "Sin categoría",
     "sectionUncatDescription": "Artículos que todavía no tienen sección.",
     "sectionBtn": "Explorar",
-    "newsSubtitle": "Vigilancia tecnológica",
-    "newsTitle": "Noticias que vale la pena seguir.",
-    "newsDescription": "Lo último de Node.js, React, Next.js, TypeScript y Python, más avisos de seguridad — directo de la fuente.",
-    "newsBtn": "Leer las noticias",
     "latestSubtitle": "Últimos",
     "latestTitle": "Artículos recientes.",
     "viewAll": "Ver todos"
@@ -59,7 +50,6 @@
     "emptyCardTitleLabel": "Estoy preparando contenido de {label}",
     "emptyCardSubtitle": "Estoy trabajando para agregar nuevas cosas aqui. Volve pronto - o lee algunos articulos ya disponibles.",
     "emptyCardReadBtn": "Leer artículos del blog",
-    "emptyCardSuggest": "Sugerir un tema",
     "backToAllPostsBtn": "Ver todos los artículos"
   },
   "Blog": {
@@ -107,25 +97,6 @@
     "builtWith": "hecho con",
     "previewNotice": "Vista previa: este artículo no está publicado. Solo vos podés verlo."
   },
-  "News": {
-    "metaTitle": "Noticias de tecnología",
-    "metaDescription": "Lanzamientos, novedades y avisos de seguridad de Node.js, React, Next.js, TypeScript y Python, de fuentes oficiales.",
-    "eyebrow": "El pulso tecnológico",
-    "title": "Noticias",
-    "description": "Lanzamientos, novedades y parches de seguridad. Directamente de las fuentes oficiales.",
-    "checked": "Consultado {date} UTC",
-    "neverChecked": "Todavía no se consultó",
-    "refresh": "Actualizar noticias",
-    "topics": "Temas",
-    "all": "Todo",
-    "security": "Seguridad",
-    "unavailable": "Fuentes temporalmente no disponibles: {sources}. Sus enlaces siguen disponibles.",
-    "empty": "No hay actualizaciones disponibles por ahora.",
-    "more": "Ver más",
-    "onTheWire": "Fuentes",
-    "note": "Actualizaciones oficiales; extractos en el idioma original. Se actualizan como máximo cada 15 minutos.",
-    "loading": "Buscando las últimas novedades…"
-  },
   "Errors": {
     "notFoundTitle": "Página no encontrada",
     "notFoundDesc": "La página que buscás no existe o se movió.",
@@ -138,34 +109,8 @@
     "errorRef": "Referencia: {digest}",
     "retry": "Reintentar"
   },
-  "Contact": {
-    "subtitle": "Contacto",
-    "title": "Juntos desarrollemos algo",
-    "titleColor": "genial",
-    "description": "Ya sea un proyecto freelance, una colaboracion, o chatear sobre nuestra pasion compartida — mandame un mensaje y me comunico con vos ni bien sea posible.",
-    "messageTitle": "Asunto",
-    "messageContent": "Tu mensaje",
-    "yourName": "Tu nombre",
-    "pendingBtn": "Enviando...",
-    "sendBtn": "Enviar",
-    "thankYou": "Gracias por tu sugerencia!",
-    "backBtn": "Inicio"
-  },
-  "Suggest": {
-    "title": "Sugerir un tema",
-    "description": "Si tenes alguna duda o te gustaria que cree una tutorial acerca de un tema especifico, llena el siguiente formulario",
-    "topic": "Tema",
-    "category": "Categoria",
-    "details": "Detalles",
-    "pendingBtn": "Enviando...",
-    "sendBtn": "Enviar",
-    "thankYou": "Gracias por tu sugerencia!",
-    "backBtn": "Inicio"
-  },
   "Forms": {
     "tooManyRequests": "Demasiados envíos. Probá de nuevo en unos minutos.",
-    "tooManyLinks": "Tu mensaje contiene demasiados enlaces.",
-    "genericError": "Algo salió mal. Probá de nuevo más tarde.",
-    "duplicateTopic": "Por favor sugerí un tema diferente"
+    "genericError": "Algo salió mal. Probá de nuevo más tarde."
   }
 }

@@ -71,6 +71,10 @@ jobs:
       - run: pnpm build
         env:
           ADMIN_EMAIL: ci@example.com
+          # Build flagged features too, so they can't break unnoticed.
+          FEATURE_NEWS: "false"
+          FEATURE_SUGGEST: "false"
+          FEATURE_CONTACT: "false"
 
   audit:
     name: Dependency audit

@@ -1,12 +1,10 @@
 "use server";
-import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import * as z from "zod";
 
 import { Prisma } from "@/generated/prisma/client";
 
 import prisma from "./prisma";
-import { requireAdmin } from "./require-admin";
 import { isLikelyBot, RATE_LIMIT_MAX, rateLimitSince } from "./spam";
 
 const schema = z.object({
@@ -91,17 +89,4 @@ export const createSuggestion = async (_prevState: any, formData: FormData) => {
     console.error("[suggest.ts] Failed to create suggestion", e);
     return { error: t("genericError") };
   }
-};
-
-export const deleteSuggestion = async (id: number) => {
-  await requireAdmin();
-  const suggestion = await prisma.suggestion.delete({
-    where: {
-      id,
-    },
-  });
-  revalidatePath("/admin");
-  return {
-    success: `Suggestion ${suggestion.id} deleted succesfully`,
-  };
 };

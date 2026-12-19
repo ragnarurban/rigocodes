@@ -1,0 +1,24 @@
+{
+  "Nav": {
+    "contact": "Contact"
+  },
+  "Footer": {
+    "contact": "Contact"
+  },
+  "Forms": {
+    "tooManyLinks": "Your message contains too many links."
+  },
+  "Contact": {
+    "subtitle": "Contact",
+    "title": "Let's build something",
+    "titleColor": "good",
+    "description": "Whether it's a freelance project, a collaboration, or just a chat about the craft — drop me a line and I'll get back to you within a couple of days.",
+    "messageTitle": "Subject",
+    "messageContent": "Your message",
+    "yourName": "Your name",
+    "pendingBtn": "Submitting...",
+    "sendBtn": "Send",
+    "thankYou": "Thank you!",
+    "backBtn": "Home"
+  }
+}
